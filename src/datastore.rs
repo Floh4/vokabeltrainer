@@ -32,6 +32,7 @@ pub trait Datastore {
         info: &str,
     ) -> rusqlite::Result<(), VocabError>;
     fn delete(&mut self, vocabulary: &str) -> rusqlite::Result<(), VocabError>;
+    fn search(&mut self, filter: SearchFilter) -> rusqlite::Result<Vec<Vocabulary>, VocabError>;
 
     // is this function still necessary when id_to_word returns the struct with everything?
     // fn get_solution(&mut self, word: String) -> rusqlite::Result<String, VocabError>;
@@ -41,6 +42,16 @@ pub trait Datastore {
 enum StorageType {
     Memory,
     FileSystem { app_dir: PathBuf, db_name: String },
+}
+
+#[derive(Debug)]
+enum SearchFilter {
+    ID,
+    Vocabulary,
+    Translation,
+    Group,
+    Language,
+    Correctness,
 }
 
 impl From<&Row<'_>> for Vocabulary {
@@ -185,7 +196,7 @@ impl Datastore for SqlLiteDatastore {
                     self.conn
                         .execute(
                             r#"INSERT INTO vocab (Vocabulary, Translation, VocabCheckCount, Corect, Language, "Group",  VocabInfo, TranslationInfo, Info)
-                             VALUES (?1, ?2, 0, 0.0, ?3, ?4, ?5, ?6, ?7);"#,
+                               VALUES (?1, ?2, 0, 0.0, ?3, ?4, ?5, ?6, ?7);"#,
                             params![vocab.vocabulary, vocab.translation, vocab.language, vocab.group, vocab.vocab_info, vocab.translation_info, vocab.info],
                         )
                         .map_err(|e| VocabError::DBError(e))?;
@@ -234,7 +245,7 @@ impl Datastore for SqlLiteDatastore {
                     self.conn
                         .execute(
                             r#"INSERT INTO vocab (Vocabulary, Translation, VocabCheckCount, Corect, Language, "Group",  VocabInfo, TranslationInfo, Info)
-                             VALUES (?1, ?2, 0, 0.0, ?3, ?4, ?5, ?6, ?7);"#,
+                               VALUES (?1, ?2, 0, 0.0, ?3, ?4, ?5, ?6, ?7);"#,
                             params![vocabulary, translation, language, group, vocab_info, translation_info, info],
                         )
                         .map_err(|e| VocabError::DBError(e))?;
@@ -367,14 +378,14 @@ impl Datastore for SqlLiteDatastore {
         self.conn
             .execute(
                 r#"UPDATE vocab
-             SET Vocabulary = ?1,
-             Translation = ?2,
-             Language = ?3,
-                 "Group" = ?4
-                 VocabInfo = ?5
-                 TranslationInfo = ?6
-                 Info = ?7
-                 WHERE Vocabulary = ?1"#,
+                   SET Vocabulary = ?1,
+                   Translation = ?2,
+                   Language = ?3,
+                   "Group" = ?4
+                   VocabInfo = ?5
+                   TranslationInfo = ?6
+                   Info = ?7
+                   WHERE Vocabulary = ?1"#,
                 params![
                     &vocab.vocabulary,
                     &vocab.translation,
@@ -402,14 +413,14 @@ impl Datastore for SqlLiteDatastore {
         self.conn
             .execute(
                 r#"UPDATE vocab
-             SET Vocabulary = ?1,
-             Translation = ?2,
-             Language = ?3,
-                 "Group" = ?4
-                 VocabInfo = ?5
-                 TranslationInfo = ?6
-                 Info = ?7
-                 WHERE Vocabulary = ?1"#,
+                   SET Vocabulary = ?1,
+                   Translation = ?2,
+                   Language = ?3,
+                   "Group" = ?4
+                   VocabInfo = ?5
+                   TranslationInfo = ?6
+                   Info = ?7
+                   WHERE Vocabulary = ?1"#,
                 params![
                     vocabulary,
                     translation,
@@ -428,11 +439,38 @@ impl Datastore for SqlLiteDatastore {
         self.conn
             .execute(
                 "DELETE FROM vocab
-             WHERE Vocabulary = ?1",
+                 WHERE Vocabulary = ?1",
                 [vocabulary],
             )
             .map_err(|e| VocabError::DBError(e))?;
         Ok(())
+    }
+
+    fn search(&mut self, filter: SearchFilter) -> rusqlite::Result<Vec<Vocabulary>, VocabError> {
+        let mut stmt = self
+            .conn
+            .prepare(
+                "SELECT *
+                 FROM vocab
+                 ORDER BY ?1
+            ",
+            )
+            .map_err(|e| VocabError::DBError(e))?;
+        let mut rows = stmt
+            .query([match filter {
+                SearchFilter::ID => "ID",
+                SearchFilter::Vocabulary => "Vocabulary",
+                SearchFilter::Translation => "Translation",
+                SearchFilter::Group => "Group",
+                SearchFilter::Language => "Language",
+                SearchFilter::Correctness => "Corect",
+            }])
+            .map_err(|e| VocabError::DBError(e))?;
+        let mut result = Vec::new();
+        while let Some(row) = rows.next().map_err(|e| VocabError::DBError(e))? {
+            result.push(row.into());
+        }
+        Ok(result)
     }
 }
 
