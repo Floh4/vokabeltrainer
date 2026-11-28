@@ -257,7 +257,12 @@ impl Datastore for SqlLiteDatastore {
                 // the vocab was never checked before, so it will get selected
                 0.0
             } else {
-                corect / count as f32
+                match corect / count as f32 {
+                    // succesrate should never be 1, because 1 - 1 = 0
+                    // => it will never be chosen
+                    1.0 => 0.98,
+                    n => n,
+                }
             };
             // use succes rate to make probability lower, when the succes rate is high
             if rand::random_bool((1.0 - succes_rate).into()) {
