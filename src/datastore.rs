@@ -1,6 +1,6 @@
 use crate::error::VocabError;
 use crate::vocabulary::Vocabulary;
-use rusqlite::types::{FromSql, FromSqlResult, ValueRef};
+//use rusqlite::types::{FromSql, FromSqlResult, ValueRef};  compiler says it is unnecessary
 use rusqlite::{Connection, Row, params};
 use std::path::PathBuf;
 use std::{env, fs};
@@ -31,6 +31,7 @@ pub trait Datastore {
         translation_info: &str,
         info: &str,
     ) -> rusqlite::Result<(), VocabError>;
+    fn delete(&mut self, vocabulary: &str) -> rusqlite::Result<(), VocabError>;
 
     // is this function still necessary when id_to_word returns the struct with everything?
     // fn get_solution(&mut self, word: String) -> rusqlite::Result<String, VocabError>;
@@ -273,7 +274,7 @@ impl Datastore for SqlLiteDatastore {
     //    }
 
     fn id_to_vocabulary(&mut self, id: u32) -> Result<Vocabulary, VocabError> {
-        let mut vocabulary: Vocabulary = self
+        let vocabulary: Vocabulary = self
             .conn
             .query_row(
                 "SELECT *
@@ -418,6 +419,17 @@ impl Datastore for SqlLiteDatastore {
                     translation_info,
                     info
                 ],
+            )
+            .map_err(|e| VocabError::DBError(e))?;
+        Ok(())
+    }
+
+    fn delete(&mut self, vocabulary: &str) -> rusqlite::Result<(), VocabError> {
+        self.conn
+            .execute(
+                "DELETE FROM vocab
+             WHERE Vocabulary = ?1",
+                [vocabulary],
             )
             .map_err(|e| VocabError::DBError(e))?;
         Ok(())
