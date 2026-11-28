@@ -7,14 +7,33 @@ use std::{env, fs};
 
 pub trait Datastore {
     fn add_vocab(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError>;
-
-    // is this function still necessary when id_to_word returns the struct with everything?
-    fn get_solution(&mut self, word: String) -> rusqlite::Result<String, VocabError>;
-
+    fn add_vocab_raw(
+        &mut self,
+        vocabulary: &str,
+        translation: &str,
+        language: &str,
+        group: &str,
+        vocab_info: &str,
+        translation_info: &str,
+        info: &str,
+    ) -> rusqlite::Result<(), VocabError>;
     fn id_to_vocabulary(&mut self, id: u32) -> Result<Vocabulary, VocabError>;
     fn random_id(&self) -> Result<u32, VocabError>;
     fn update_vocab(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError>;
     fn edit(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError>;
+    fn edit_raw(
+        &mut self,
+        vocabulary: &str,
+        translation: &str,
+        language: &str,
+        group: &str,
+        vocab_info: &str,
+        translation_info: &str,
+        info: &str,
+    ) -> rusqlite::Result<(), VocabError>;
+
+    // is this function still necessary when id_to_word returns the struct with everything?
+    // fn get_solution(&mut self, word: String) -> rusqlite::Result<String, VocabError>;
 }
 
 #[derive(Debug)]
@@ -181,27 +200,77 @@ impl Datastore for SqlLiteDatastore {
         }
     }
 
-    fn get_solution(&mut self, word: String) -> rusqlite::Result<String, VocabError> {
+    // This is just an Idea...
+    // Maybe it's better to just use add_vocab
+    fn add_vocab_raw(
+        &mut self,
+        vocabulary: &str,
+        translation: &str,
+        language: &str,
+        group: &str,
+        vocab_info: &str,
+        translation_info: &str,
+        info: &str,
+    ) -> rusqlite::Result<(), VocabError> {
         match self.conn.query_row(
-            "SELECT Translation
+            "SELECT Vocabulary
              FROM vocab
              WHERE Vocabulary = ?1",
-            [word],
+            [vocabulary],
             |row| row.get::<usize, String>(0),
         ) {
-            Ok(v) => {
-                //self.update(id)?;
-                Ok(v)
+            Ok(_) =>
+            // vocab exists
+            {
+                Err(VocabError::UniqueVocab(
+                    "This vocab already exists".to_string(),
+                ))
             }
-
             Err(err) => match err {
-                rusqlite::Error::QueryReturnedNoRows => {
-                    Err(VocabError::General("Couldnt find the word".to_string()))
-                } // This wont need its own error type, because this function wont be using User input
-                e => Err(VocabError::DBError(e)),
+                rusqlite::Error::QueryReturnedNoRows =>
+                // vocab doesnt exist
+                {
+                    self.conn
+                        .execute(
+                            r#"INSERT INTO vocab (Vocabulary, Translation, VocabCheckCount, Corect, Language, "Group",  VocabInfo, TranslationInfo, Info)
+                             VALUES (?1, ?2, 0, 0.0, ?3, ?4, ?5, ?6, ?7);"#,
+                            params![vocabulary, translation, language, group, vocab_info, translation_info, info],
+                        )
+                        .map_err(|e| VocabError::DBError(e))?;
+                    Ok(())
+                }
+
+                e =>
+                // sql error
+                {
+                    Err(VocabError::DBError(e))
+                }
             },
         }
     }
+
+    // This function is not really usefull now, when we using the vocabulary struct
+    //    fn get_solution(&mut self, word: String) -> rusqlite::Result<String, VocabError> {
+    //        match self.conn.query_row(
+    //            "SELECT Translation
+    //             FROM vocab
+    //             WHERE Vocabulary = ?1",
+    //            [word],
+    //            |row| row.get::<usize, String>(0),
+    //        ) {
+    //            Ok(v) => {
+    //                //self.update(id)?;
+    //                Ok(v)
+    //            }
+    //
+    //            Err(err) => match err {
+    //                rusqlite::Error::QueryReturnedNoRows => {
+    //                    Err(VocabError::General("Couldnt find the word".to_string()))
+    //                } // This wont need its own error type, because this function wont be using User input
+    //                e => Err(VocabError::DBError(e)),
+    //            },
+    //        }
+    //    }
 
     fn id_to_vocabulary(&mut self, id: u32) -> Result<Vocabulary, VocabError> {
         let mut vocabulary: Vocabulary = self
@@ -318,6 +387,41 @@ impl Datastore for SqlLiteDatastore {
             .map_err(|e| VocabError::DBError(e))?;
         Ok(())
     }
+
+    fn edit_raw(
+        &mut self,
+        vocabulary: &str,
+        translation: &str,
+        language: &str,
+        group: &str,
+        vocab_info: &str,
+        translation_info: &str,
+        info: &str,
+    ) -> rusqlite::Result<(), VocabError> {
+        self.conn
+            .execute(
+                r#"UPDATE vocab
+             SET Vocabulary = ?1,
+             Translation = ?2,
+             Language = ?3,
+                 "Group" = ?4
+                 VocabInfo = ?5
+                 TranslationInfo = ?6
+                 Info = ?7
+                 WHERE Vocabulary = ?1"#,
+                params![
+                    vocabulary,
+                    translation,
+                    language,
+                    group,
+                    vocab_info,
+                    translation_info,
+                    info
+                ],
+            )
+            .map_err(|e| VocabError::DBError(e))?;
+        Ok(())
+    }
 }
 
 // Tests
@@ -363,15 +467,15 @@ fn test_add_vocab() {
     }
 }
 
-#[test]
-fn test_get_solution() {
-    use crate::vocabulary::create_vocabulary;
-    let mut datastore = SqlLiteDatastore::create_in_memory().unwrap();
-    datastore
-        .add_vocab(create_vocabulary("Door", "Tür"))
-        .unwrap();
-    assert_eq!("Tür", datastore.get_solution("Door".to_string()).unwrap());
-}
+//#[test]
+//fn test_get_solution() {
+//    use crate::vocabulary::create_vocabulary;
+//    let mut datastore = SqlLiteDatastore::create_in_memory().unwrap();
+//    datastore
+//        .add_vocab(create_vocabulary("Door", "Tür"))
+//        .unwrap();
+//    assert_eq!("Tür", datastore.get_solution("Door".to_string()).unwrap());
+//}
 
 #[test]
 // run: cargo test test_random_id -- --nocapture
@@ -396,7 +500,7 @@ fn list() {
     println!("  reset                           ! use carefully: deletes the database");
     println!("  test_add_vocab                  adds new vocabulary");
     println!("  test_create_db                  creates new db");
-    println!("  test_get_solution               get the translation of the word");
+    println!("  (test_get_solution               get the translation of the word)");
     println!(
         "  test_random_id                  get a random id ! run: cargo test test_random_id -- --nocapture"
     );
