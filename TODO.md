@@ -15,22 +15,22 @@
 
 #### Functions to manage vocabulary better
 
-- [ ] function for adding information
-- [ ] function that adds vocabulary, but doesnt take the struct Vocabulary as parameter
-- [ ] function to edit the vocabulary:
+- [x] function for adding information
+- [x] function that adds vocabulary, but doesnt take the struct Vocabulary as parameter
+- [x] function to edit the vocabulary:
 
   These function can be just in vocabulary.rs and in datastore a function that takes the struct as parameter and just edits everything
   
-  - [ ] edit just information
-  - [ ] edit the whole vocab
-  - [ ] edit just the translation
+  - [x] edit just information
+  - [x] edit the whole vocab
+  - [x] edit just the translation
 - [ ] function to delete vocabulary
 - [ ] function to list all the vocabulary:
   - [ ] select by group
   - [ ] select by language
   - [ ] select by translation
   - [ ] select by correctnes
-  - [ ] (optional) add a parameter to random_id function, that takes an id and that id will never be chosen as a vocabulary (warning: this could end in an infite loop, when you only have one vocab)
+- [ ] (optional) add a parameter to random_id function, that takes an id and that id will never be chosen as a vocabulary (warning: this could end in an infite loop, when you only have one vocab)
 
 ### Decisions
 - [ ] User interface
