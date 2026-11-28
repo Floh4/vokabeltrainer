@@ -14,6 +14,7 @@ pub trait Datastore {
     fn id_to_vocabulary(&mut self, id: u32) -> Result<Vocabulary, VocabError>;
     fn random_id(&self) -> Result<u32, VocabError>;
     fn update_vocab(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError>;
+    fn edit(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError>;
 }
 
 #[derive(Debug)]
@@ -286,6 +287,32 @@ impl Datastore for SqlLiteDatastore {
                     vocab.translation,
                     i64::to_string(&vocab.vocab_check_count),
                     f32::to_string(&vocab.correct),
+                ],
+            )
+            .map_err(|e| VocabError::DBError(e))?;
+        Ok(())
+    }
+
+    fn edit(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError> {
+        self.conn
+            .execute(
+                r#"UPDATE vocab
+             SET Vocabulary = ?1,
+             Translation = ?2,
+             Language = ?3,
+                 "Group" = ?4
+                 VocabInfo = ?5
+                 TranslationInfo = ?6
+                 Info = ?7
+                 WHERE Vocabulary = ?1"#,
+                params![
+                    &vocab.vocabulary,
+                    &vocab.translation,
+                    &vocab.language,
+                    &vocab.group,
+                    &vocab.vocab_info,
+                    &vocab.translation_info,
+                    &vocab.info
                 ],
             )
             .map_err(|e| VocabError::DBError(e))?;
