@@ -10,6 +10,17 @@
   - [ ] ~~update function(calculates the succes rate, etc.)~~
   - [ ] make an ui
 
+### Tests
+ - [ ] test_update_vocab
+ - [ ] test_edit
+ - [ ] test_delete
+ - [ ] test_search
+ - [ ] test_create_vocabulary
+ - [ ] test_create_vocabulary_all
+ - [ ] test_create_vocabulary_info
+ - [ ] test_create_vocabulary_grouping
+
+I guess for the add_vocab_raw and edit_raw function, you dont need tests, because they dont have a different logic
 
 ### Feature ideas
 
