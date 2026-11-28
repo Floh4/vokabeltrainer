@@ -350,9 +350,9 @@ fn reset() {
 
 #[test]
 fn test_add_vocab() {
-    use crate::vocabulary::add;
+    use crate::vocabulary::create_vocabulary;
     let mut datastore = SqlLiteDatastore::create_in_memory().unwrap();
-    let result = datastore.add_vocab(add("Tree", "Baum"));
+    let result = datastore.add_vocab(create_vocabulary("Tree", "Baum"));
     match result {
         Ok(()) => assert!(true),
         Err(e) => match e {
@@ -365,18 +365,24 @@ fn test_add_vocab() {
 
 #[test]
 fn test_get_solution() {
-    use crate::vocabulary::add;
+    use crate::vocabulary::create_vocabulary;
     let mut datastore = SqlLiteDatastore::create_in_memory().unwrap();
-    datastore.add_vocab(add("Door", "Tür")).unwrap();
+    datastore
+        .add_vocab(create_vocabulary("Door", "Tür"))
+        .unwrap();
     assert_eq!("Tür", datastore.get_solution("Door".to_string()).unwrap());
 }
 
 #[test]
 // run: cargo test test_random_id -- --nocapture
 fn test_random_id() {
-    use crate::vocabulary::add;
+    use crate::vocabulary::create_vocabulary;
     let mut datastore = SqlLiteDatastore::create_in_memory().unwrap();
-    assert!(datastore.add_vocab(add("Dog", "Hund")).is_ok());
+    assert!(
+        datastore
+            .add_vocab(create_vocabulary("Dog", "Hund"))
+            .is_ok()
+    );
     let rid = datastore.random_id().unwrap();
     println!("{}", rid);
 }

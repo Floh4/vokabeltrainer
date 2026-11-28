@@ -1,4 +1,4 @@
-use crate::vocabulary::add;
+use crate::vocabulary::create_vocabulary;
 use datastore::{Datastore, SqlLiteDatastore};
 use rusqlite::Result;
 use std::io;
@@ -10,9 +10,15 @@ mod vocabulary;
 fn main() -> Result<()> {
     let mut datastore = SqlLiteDatastore::create_in_memory().unwrap();
     // do stuff
-    datastore.add_vocab(add("Street", "Strasse")).unwrap();
-    datastore.add_vocab(add("Neighbour", "Nachbar")).unwrap();
-    datastore.add_vocab(add("Cat", "Katze")).unwrap();
+    datastore
+        .add_vocab(create_vocabulary("Street", "Strasse"))
+        .unwrap();
+    datastore
+        .add_vocab(create_vocabulary("Neighbour", "Nachbar"))
+        .unwrap();
+    datastore
+        .add_vocab(create_vocabulary("Cat", "Katze"))
+        .unwrap();
     loop {
         let mut vocabulary = datastore
             .id_to_vocabulary(datastore.random_id().unwrap())
