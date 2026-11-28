@@ -25,11 +25,11 @@
   - [x] edit the whole vocab
   - [x] edit just the translation
 - [x] function to delete vocabulary
-- [ ] function to list all the vocabulary:
-  - [ ] select by group
-  - [ ] select by language
-  - [ ] select by translation
-  - [ ] select by correctnes
+- [x] function to list all the vocabulary:
+  - [x] select by group
+  - [x] select by language
+  - [x] select by translation
+  - [x] select by correctnes
 - [ ] (optional) add a parameter to random_id function to select words in a range
 
 ### Decisions
