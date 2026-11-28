@@ -61,3 +61,24 @@ pub fn add(vocabulary: &str, translation: &str) -> Vocabulary {
         ..Default::default()
     }
 }
+
+pub fn add_everything(
+    vocabulary: &str,
+    translation: &str,
+    language: &str,
+    group: &str,
+    vocab_info: &str,
+    translation_info: &str,
+    info: &str,
+) -> Vocabulary {
+    Vocabulary {
+        vocabulary: vocabulary.to_string(),
+        translation: translation.to_string(),
+        language: language.to_string(),
+        group: Some(group.to_string()),
+        vocab_info: Some(vocab_info.to_string()),
+        translation_info: Some(translation_info.to_string()),
+        info: Some(info.to_string()),
+        ..Default::default()
+    }
+}
