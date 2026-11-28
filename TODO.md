@@ -30,7 +30,7 @@
   - [ ] select by language
   - [ ] select by translation
   - [ ] select by correctnes
-  - [ ] ...
+  - [ ] (optional) add a parameter to random_id function, that takes an id and that id will never be chosen as a vocabulary (warning: this could end in an infite loop, when you only have one vocab)
 
 ### Decisions
 - [ ] User interface
