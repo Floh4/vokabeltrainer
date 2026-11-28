@@ -24,7 +24,7 @@
   - [x] edit just information
   - [x] edit the whole vocab
   - [x] edit just the translation
-- [ ] function to delete vocabulary
+- [x] function to delete vocabulary
 - [ ] function to list all the vocabulary:
   - [ ] select by group
   - [ ] select by language
