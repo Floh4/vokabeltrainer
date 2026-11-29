@@ -32,6 +32,14 @@ impl Default for Vocabulary {
 }
 
 impl Vocabulary {
+    pub fn create_from_translation(vocabulary: &str, translation: &str) -> Self {
+        Vocabulary {
+            vocabulary: vocabulary.to_string(),
+            translation: translation.to_string(),
+            ..Default::default()
+        }
+    }
+
     pub fn check(&mut self, input: &str) -> rusqlite::Result<f32, VocabError> {
         use levenshtein::levenshtein;
         // add 1 to VocabCheckCount
@@ -51,13 +59,5 @@ impl Vocabulary {
         }
         self.correct += corect;
         Ok(corect)
-    }
-}
-
-pub fn add(vocabulary: &str, translation: &str) -> Vocabulary {
-    Vocabulary {
-        vocabulary: vocabulary.to_string(),
-        translation: translation.to_string(),
-        ..Default::default()
     }
 }
