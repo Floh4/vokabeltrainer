@@ -1,5 +1,7 @@
 use crate::error::VocabError;
 
+#[derive(Debug)]
+#[derive(PartialEq)]
 pub struct Vocabulary {
     pub(crate) id: u32,
     pub(crate) vocabulary: String,

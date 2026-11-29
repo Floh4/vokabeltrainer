@@ -11,7 +11,7 @@
   - [ ] make an ui
 
 ### Tests
- - [ ] test_update_vocab
+ - [X] test_update_vocab
  - [ ] test_edit
  - [ ] test_delete
  - [ ] test_search
