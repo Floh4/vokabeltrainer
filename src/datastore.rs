@@ -6,14 +6,14 @@ use std::path::PathBuf;
 use std::{env, fs};
 
 pub trait Datastore {
-    fn add_vocab(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError>;
+    fn add_vocab(&mut self, vocab: &Vocabulary) -> rusqlite::Result<(), VocabError>;
 
     // is this function still necessary when id_to_word returns the struct with everything?
     fn get_solution(&mut self, word: String) -> rusqlite::Result<String, VocabError>;
 
     fn id_to_vocabulary(&mut self, id: u32) -> Result<Vocabulary, VocabError>;
     fn random_id(&self) -> Result<u32, VocabError>;
-    fn update_vocab(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError>;
+    fn update_vocab(&mut self, vocab: &Vocabulary) -> rusqlite::Result<(), VocabError>;
 }
 
 #[derive(Debug)]
@@ -142,7 +142,7 @@ impl SqlLiteDatastore {
 }
 
 impl Datastore for SqlLiteDatastore {
-    fn add_vocab(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError> {
+    fn add_vocab(&mut self, vocab: &Vocabulary) -> rusqlite::Result<(), VocabError> {
         match self.conn.query_row(
             "SELECT Vocabulary
              FROM vocab
@@ -271,7 +271,7 @@ impl Datastore for SqlLiteDatastore {
         }
     }
 
-    fn update_vocab(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError> {
+    fn update_vocab(&mut self, vocab: &Vocabulary) -> rusqlite::Result<(), VocabError> {
         self.conn
             .execute(
                 "UPDATE vocab
@@ -281,11 +281,11 @@ impl Datastore for SqlLiteDatastore {
                  Corect = ?5
                  WHERE ID = ?1",
                 [
-                    u32::to_string(&vocab.id),
-                    vocab.vocabulary,
-                    vocab.translation,
-                    i64::to_string(&vocab.vocab_check_count),
-                    f32::to_string(&vocab.correct),
+                    &u32::to_string(&vocab.id),
+                    &vocab.vocabulary,
+                    &vocab.translation,
+                    &i64::to_string(&vocab.vocab_check_count),
+                    &f32::to_string(&vocab.correct),
                 ],
             )
             .map_err(|e| VocabError::DBError(e))?;
@@ -323,9 +323,8 @@ fn reset() {
 
 #[test]
 fn test_add_vocab() {
-    use crate::vocabulary::add;
     let mut datastore = SqlLiteDatastore::create_in_memory().unwrap();
-    let result = datastore.add_vocab(add("Tree", "Baum"));
+    let result = datastore.add_vocab(&Vocabulary::create_from_translation("Tree", "Baum"));
     match result {
         Ok(()) => assert!(true),
         Err(e) => match e {
@@ -338,20 +337,31 @@ fn test_add_vocab() {
 
 #[test]
 fn test_get_solution() {
-    use crate::vocabulary::add;
     let mut datastore = SqlLiteDatastore::create_in_memory().unwrap();
-    datastore.add_vocab(add("Door", "Tür")).unwrap();
+    datastore.add_vocab(&Vocabulary::create_from_translation("Door", "Tür")).unwrap();
     assert_eq!("Tür", datastore.get_solution("Door".to_string()).unwrap());
 }
 
 #[test]
 // run: cargo test test_random_id -- --nocapture
 fn test_random_id() {
-    use crate::vocabulary::add;
     let mut datastore = SqlLiteDatastore::create_in_memory().unwrap();
-    assert!(datastore.add_vocab(add("Dog", "Hund")).is_ok());
+    assert!(datastore.add_vocab(&Vocabulary::create_from_translation("Dog", "Hund")).is_ok());
     let rid = datastore.random_id().unwrap();
     println!("{}", rid);
+}
+
+#[test]
+// run: cargo test test_random_id -- --nocapture
+fn test_update_vocab() {
+    let mut datastore = SqlLiteDatastore::create_in_memory().unwrap();
+    let mut vocab = Vocabulary::create_from_translation("Dog", "Hund");
+    assert!(datastore.add_vocab(&vocab).is_ok());
+    vocab.vocabulary = "House".to_string();
+    vocab.translation = "Haus".to_string();
+    assert!(datastore.update_vocab(&vocab).is_ok());
+    let read_back_vocab = datastore.id_to_vocabulary(vocab.id).unwrap_or_default();
+    assert_eq!(vocab, read_back_vocab);
 }
 
 #[test]
