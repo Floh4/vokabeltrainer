@@ -20,17 +20,6 @@ pub trait Datastore {
     fn id_to_vocabulary(&mut self, id: u32) -> Result<Vocabulary, VocabError>;
     fn random_id(&self) -> Result<u32, VocabError>;
     fn update_vocab(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError>;
-    fn edit(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError>;
-    fn edit_raw(
-        &mut self,
-        vocabulary: &str,
-        translation: &str,
-        language: &str,
-        group: &str,
-        vocab_info: &str,
-        translation_info: &str,
-        info: &str,
-    ) -> rusqlite::Result<(), VocabError>;
     fn delete(&mut self, vocabulary: &str) -> rusqlite::Result<(), VocabError>;
     fn search(&mut self, filter: SearchFilter) -> rusqlite::Result<Vec<Vocabulary>, VocabError>;
 
@@ -368,67 +357,6 @@ impl Datastore for SqlLiteDatastore {
                     vocab.translation,
                     i64::to_string(&vocab.vocab_check_count),
                     f32::to_string(&vocab.correct),
-                ],
-            )
-            .map_err(|e| VocabError::DBError(e))?;
-        Ok(())
-    }
-
-    fn edit(&mut self, vocab: Vocabulary) -> rusqlite::Result<(), VocabError> {
-        self.conn
-            .execute(
-                r#"UPDATE vocab
-                   SET Vocabulary = ?1,
-                   Translation = ?2,
-                   Language = ?3,
-                   "Group" = ?4
-                   VocabInfo = ?5
-                   TranslationInfo = ?6
-                   Info = ?7
-                   WHERE Vocabulary = ?1"#,
-                params![
-                    &vocab.vocabulary,
-                    &vocab.translation,
-                    &vocab.language,
-                    &vocab.group,
-                    &vocab.vocab_info,
-                    &vocab.translation_info,
-                    &vocab.info
-                ],
-            )
-            .map_err(|e| VocabError::DBError(e))?;
-        Ok(())
-    }
-
-    fn edit_raw(
-        &mut self,
-        vocabulary: &str,
-        translation: &str,
-        language: &str,
-        group: &str,
-        vocab_info: &str,
-        translation_info: &str,
-        info: &str,
-    ) -> rusqlite::Result<(), VocabError> {
-        self.conn
-            .execute(
-                r#"UPDATE vocab
-                   SET Vocabulary = ?1,
-                   Translation = ?2,
-                   Language = ?3,
-                   "Group" = ?4
-                   VocabInfo = ?5
-                   TranslationInfo = ?6
-                   Info = ?7
-                   WHERE Vocabulary = ?1"#,
-                params![
-                    vocabulary,
-                    translation,
-                    language,
-                    group,
-                    vocab_info,
-                    translation_info,
-                    info
                 ],
             )
             .map_err(|e| VocabError::DBError(e))?;
