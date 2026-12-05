@@ -29,18 +29,3 @@ fn main() -> Result<()> {
         datastore.update_vocab(&vocabulary).unwrap();
     }
 }
-
-// TODO:
-// - BUGFIX: When corectness / count == 1 then the vocab is never selected -> when all entrys are
-// like that -> infinite loop because it will never select anything and keeps trying to select
-// something
-//
-// - random_id function will never ask the vocab again if corectness and count are both 1 ->
-// make it to 0.001 or something
-//
-// - maybe add last_vocab parameter to random_id so that the same id isnt selected twice
-//
-// - add a function to add vocabulary directly(what add_vocab did before it took vocabulary as
-// argument)
-//
-// - add function to add information
