@@ -10,26 +10,40 @@
   - [ ] ~~update function(calculates the succes rate, etc.)~~
   - [ ] make an ui
 
+### Tests
+ - [X] test_update_vocab
+ - [ ] test_edit
+ - [ ] test_delete
+ - [ ] test_search
+ - [ ] test_create_vocabulary
+ - [ ] test_create_vocabulary_all
+ - [ ] test_create_vocabulary_info
+ - [ ] test_create_vocabulary_grouping
+
+I guess for the add_vocab_raw and edit_raw function, you dont need tests, because they dont have a different logic
 
 ### Feature ideas
 
-- [ ] A Column 'Language' to specify the language (sql constraint NOT NULL)
-- [ ] A Column 'Group' to specify eg. the chapter of vocab (can be null)
-- [ ] A Column for extra information about the vocab(can be null)[^1]
-- [ ] A Column for extra information about the translation(can be null)[^1]
-- [ ] A Column for general information (can be null) [^1]
+#### Functions to manage vocabulary better
 
-|Vocabulary|Translation|...|Language|Group|VocabInfo|TranslationInfo|Info|
-|--|--|--|--|--|--|--|--|
-|City|Stadt|...|English|Old||A Place with many Houses|eg. Munich|
-|dicere|sagen, sprechen|...|Latin|New|dico, dixi, dictum|
+- [x] function for adding information
+- [x] function that adds vocabulary, but doesnt take the struct Vocabulary as parameter
+- [x] function to edit the vocabulary:
 
-[^1]: print the information when asking for the vocab
+  These function can be just in vocabulary.rs and in datastore a function that takes the struct as parameter and just edits everything
+  
+  - [x] edit just information
+  - [x] edit the whole vocab
+  - [x] edit just the translation
+- [x] function to delete vocabulary
+- [x] function to list all the vocabulary:
+  - [x] select by group
+  - [x] select by language
+  - [x] select by translation
+  - [x] select by correctnes
+- [ ] (optional) add a parameter to random_id function to select words in a range
 
 ### Decisions
-- [x] select database system 
-  - ~~Network DB (MySQL etc.)?~~
-  - SQLite simple local DB?
 - [ ] User interface
   -  Terminal: [ratatui](https://github.com/ratatui/ratatui)
   -  GUI (e. g. [egui](https://github.com/emilk/egui), looks simple)
@@ -44,6 +58,18 @@
 
 - [x] for now: vocab, translation
 
+
+## 3. technical design
+
+### DB schema
+First go for a naive approach? Simple table with one language
+|German|English|
+|--|--|
+|Hund|Dog|
+
+Mabe more columns with more languages?
+
+### Feature Ideas
 
 #### Provide statistics (success rate)
 |German|English|vocab check count|corect|
@@ -64,13 +90,23 @@ should be a floating value.
 
 For correctness something like [Levenshtein distance](https://en.wikipedia.org/wiki/Levenshtein_distance) could be used. I guess there are libraries available for that.
 
+#### Add columns for information about the vocabulary
 
-## 3. technical design
+- [x] A Column 'Language' to specify the language (sql constraint NOT NULL)
+- [x] A Column 'Group' to specify eg. the chapter of vocab (can be null)
+- [x] A Column for extra information about the vocab(can be null)[^1]
+- [x] A Column for extra information about the translation(can be null)[^1]
+- [x] A Column for general information (can be null) [^1]
 
-### DB schema
-First go for a naive approach? Simple table with one language
-|German|English|
-|--|--|
-|Hund|Dog|
+|Vocabulary|Translation|...|Language|Group|VocabInfo|TranslationInfo|Info|
+|--|--|--|--|--|--|--|--|
+|City|Stadt|...|English|Old||A Place with many Houses|eg. Munich|
+|dicere|sagen, sprechen|...|Latin|New|dico, dixi, dictum|
 
-Mabe more columns with more languages?
+### Decisions
+
+- [x] select database system 
+  - ~~Network DB (MySQL etc.)?~~
+  - SQLite simple local DB?
+
+[^1]: print the information when asking for the vocab
